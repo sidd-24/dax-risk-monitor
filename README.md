@@ -8,31 +8,31 @@ How much can a portfolio of German blue chips lose in a bad week, and which risk
 ## Current risk
 
 <!-- SNAPSHOT:START -->
-*Week ending 2026-11-27. Updated automatically every week.*
+*Week ending 2026-12-04. Updated automatically every week.*
 
 | Next week's 99 % VaR | Loss on a EUR 1m portfolio |
 |---|---:|
 | Historical simulation | EUR 78,391 (7.8%) |
-| EWMA (RiskMetrics) | EUR 54,903 (5.5%) |
-| GARCH(1,1), Student-t | EUR 76,530 (7.7%) |
-| Filtered historical simulation | EUR 65,819 (6.6%) |
+| EWMA (RiskMetrics) | EUR 54,280 (5.4%) |
+| GARCH(1,1), Student-t | EUR 71,620 (7.2%) |
+| Filtered historical simulation | EUR 65,035 (6.5%) |
 
 | Stock | Sector | Volatility | Beta | Share of risk | Sharpe | Max drawdown |
 |---|---|---:|---:|---:|---:|---:|
+| Infineon | Semiconductors | 49% | 1.51 | 10.0% | 0.41 | -97% |
 | Deutsche Bank | Banks | 34% | 1.50 | 10.0% | 0.17 | -92% |
-| Infineon | Semiconductors | 49% | 1.50 | 10.0% | 0.41 | -97% |
-| Siemens | Industrials | 28% | 1.40 | 9.4% | 0.45 | -63% |
-| BMW | Autos | 30% | 1.39 | 9.3% | 0.34 | -61% |
-| Bayer | Pharma | 44% | 1.32 | 8.8% | 0.33 | -82% |
-| Mercedes-Benz | Autos | 25% | 1.31 | 8.7% | 0.30 | -76% |
-| Adidas | Consumer | 32% | 1.29 | 8.6% | 0.42 | -68% |
+| Siemens | Industrials | 28% | 1.41 | 9.4% | 0.46 | -63% |
+| BMW | Autos | 30% | 1.38 | 9.2% | 0.34 | -61% |
+| Bayer | Pharma | 44% | 1.33 | 8.8% | 0.34 | -82% |
+| Mercedes-Benz | Autos | 25% | 1.30 | 8.7% | 0.30 | -76% |
+| Adidas | Consumer | 32% | 1.29 | 8.6% | 0.41 | -68% |
 | BASF | Chemicals | 26% | 1.11 | 7.4% | 0.36 | -58% |
-| Allianz | Insurance | 21% | 0.86 | 5.8% | 0.50 | -73% |
-| SAP | Software | 41% | 0.82 | 5.5% | 0.46 | -50% |
-| Henkel | Consumer | 24% | 0.70 | 4.6% | 0.42 | -54% |
-| Munich Re | Insurance | 19% | 0.55 | 3.7% | 0.59 | -44% |
+| Allianz | Insurance | 20% | 0.86 | 5.8% | 0.50 | -73% |
+| SAP | Software | 41% | 0.82 | 5.4% | 0.45 | -50% |
+| Henkel | Consumer | 23% | 0.70 | 4.6% | 0.42 | -54% |
+| Munich Re | Insurance | 18% | 0.54 | 3.6% | 0.59 | -44% |
 | Deutsche Telekom | Telecom | 26% | 0.53 | 3.5% | 0.37 | -39% |
-| RWE | Utilities | 28% | 0.40 | 2.7% | 0.28 | -84% |
+| RWE | Utilities | 28% | 0.41 | 2.7% | 0.29 | -84% |
 | E.ON | Utilities | 24% | 0.31 | 2.1% | 0.27 | -75% |
 <!-- SNAPSHOT:END -->
 
