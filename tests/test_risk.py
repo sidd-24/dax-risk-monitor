@@ -102,3 +102,27 @@ def test_readme_snapshot_is_filled_and_replaced(tmp_path):
     report.update_readme("first", readme)
     report.update_readme("second", readme)
     assert readme.read_text(encoding="utf-8") == "# T\n<!-- SNAPSHOT:START -->\nsecond\n<!-- SNAPSHOT:END -->\n"
+
+
+def test_backtest_and_portfolio_tables_render_from_the_summary(tmp_path):
+    import report
+    summary = {"weeks": 1153, "first_week": "2005-01-21", "last_week": "2026-12-18", "backtest_from": "2007-01-19",
+               "portfolio": {"return_pa": 0.1059, "volatility_pa": 0.2135, "sharpe": 0.515, "max_drawdown": -0.58,
+                             "worst_week": "2008-10-10", "worst_week_return": -0.2495},
+               "backtest": [{"model": "EWMA (RiskMetrics)", "exceptions": 22, "expected": 10.5, "kupiec_p": 0.0001,
+                             "green_share": 0.599, "average_var": 0.0669, "loss_beyond_var": 1.58},
+                            {"model": "Filtered historical simulation", "exceptions": 16, "expected": 10.5,
+                             "kupiec_p": 0.1125, "green_share": 0.965, "average_var": 0.0775, "loss_beyond_var": 1.62}]}
+    backtest = report.backtest_markdown(summary)
+    assert "1,049 weeks" in backtest and "about 10.5 exceptions" in backtest
+    assert "| EWMA (RiskMetrics) | 22 | ❌ rejected (p < 0.001) | 60% | 6.7% | 1.58× VaR |" in backtest
+    assert "| Filtered historical simulation | 16 | ✅ not rejected (p = 0.113) | 96% | 7.8% | 1.62× VaR |" in backtest
+    portfolio = report.portfolio_markdown(summary)
+    assert "| Return per year | 10.6% |" in portfolio and "| Worst week | -24.9% (week to 2008-10-10) |" in portfolio
+
+    readme = tmp_path / "README.md"
+    readme.write_text("<!-- SNAPSHOT:START -->\nkeep\n<!-- SNAPSHOT:END -->\n"
+                      "<!-- BACKTEST:START -->\nold\n<!-- BACKTEST:END -->\n", encoding="utf-8")
+    report.update_readme(backtest, readme, marker="BACKTEST")
+    assert readme.read_text(encoding="utf-8") == ("<!-- SNAPSHOT:START -->\nkeep\n<!-- SNAPSHOT:END -->\n"
+                                                  f"<!-- BACKTEST:START -->\n{backtest}\n<!-- BACKTEST:END -->\n")

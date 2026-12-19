@@ -1,6 +1,7 @@
 """
 Backtests the four VaR models and writes the risk report: charts in docs/, numbers in
-results/summary.json, and the current snapshot in the README (between the SNAPSHOT markers).
+results/summary.json, and the snapshot, backtest and portfolio tables in the README (between the
+SNAPSHOT, BACKTEST and PORTFOLIO markers).
 
     python report.py
 """
@@ -102,18 +103,42 @@ def snapshot_markdown(table: pd.DataFrame, portfolio: pd.Series, var_now: dict) 
     return "\n".join(lines)
 
 
+def backtest_markdown(summary: dict) -> str:
+    rows = summary["backtest"]
+    weeks = summary["weeks"] - risk.WARM_UP                # backtest() starts after the warm-up
+    lines = [f"*{summary['backtest_from']} to {summary['last_week']}: {weeks:,} weeks, so a correct model has about "
+             f"{rows[0]['expected']} exceptions. Updated automatically every week.*", "",
+             "| Model | Exceptions | Kupiec test (5 %) | Time in Basel green zone | Average VaR | Loss in exception weeks |",
+             "|---|---:|---|---:|---:|---:|"]
+    for r in rows:
+        p = r["kupiec_p"]
+        verdict = "✅ not rejected" if p >= 0.05 else "❌ rejected"
+        p_text = "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
+        lines.append(f"| {r['model']} | {r['exceptions']} | {verdict} ({p_text}) | {r['green_share']:.0%} | "
+                     f"{r['average_var']:.1%} | {r['loss_beyond_var']:.2f}× VaR |")
+    return "\n".join(lines)
+
+
+def portfolio_markdown(summary: dict) -> str:
+    p = summary["portfolio"]
+    return "\n".join([f"| {summary['first_week']} to {summary['last_week']} | |", "|---|---:|",
+                      f"| Return per year | {p['return_pa']:.1%} |", f"| Volatility per year | {p['volatility_pa']:.1%} |",
+                      f"| Sharpe ratio (vs ECB rate) | {p['sharpe']:.2f} |", f"| Maximum drawdown | {p['max_drawdown']:.0%} |",
+                      f"| Worst week | {p['worst_week_return']:.1%} (week to {p['worst_week']}) |"])
+
+
 def next_week_var(returns: pd.Series) -> dict:
     """The forecast for the coming week: models applied to the history plus one placeholder week."""
     extended = pd.concat([returns, pd.Series([0.0], index=[returns.index.max() + pd.Timedelta(days=7)])])
     return {name: float(model(extended).iloc[-1]) for name, model in risk.MODELS.items()}
 
 
-def update_readme(section: str, path="README.md"):
+def update_readme(section: str, path="README.md", marker="SNAPSHOT"):
     readme = Path(path)
     if readme.exists():
         text = readme.read_text(encoding="utf-8")
         # also matches an empty pair of markers, as in a fresh README
-        text = re.sub(r"(<!-- SNAPSHOT:START -->).*?(<!-- SNAPSHOT:END -->)", lambda m: f"{m.group(1)}\n{section}\n{m.group(2)}",
+        text = re.sub(rf"(<!-- {marker}:START -->).*?(<!-- {marker}:END -->)", lambda m: f"{m.group(1)}\n{section}\n{m.group(2)}",
                       text, flags=re.DOTALL)
         readme.write_text(text, encoding="utf-8")
 
@@ -142,6 +167,8 @@ def main():
     }
     Path("results/summary.json").write_text(json.dumps(summary, indent=2, default=float), encoding="utf-8")
     update_readme(snapshot_markdown(table, portfolio, var_now))
+    update_readme(backtest_markdown(summary), marker="BACKTEST")
+    update_readme(portfolio_markdown(summary), marker="PORTFOLIO")
     print(results.round(3).to_string(index=False))
     print(json.dumps(summary["portfolio"], indent=2), json.dumps(var_now, indent=2))
     print(table.round(3).to_string())

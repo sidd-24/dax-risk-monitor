@@ -38,23 +38,27 @@ How much can a portfolio of German blue chips lose in a bad week, and which risk
 
 ## Backtest: which model would have been right?
 
-Every model forecasts next week's 99 % VaR using only the data available at the time. A loss larger than the forecast is an *exception*. A correct 99 % model should have about 1 exception per 100 weeks: 10.4 over the 1,041 weeks from January 2007 to November 2026.
+Every model forecasts next week's 99 % VaR using only the data available at the time. A loss larger than the forecast is an *exception*. A correct 99 % model should have about 1 exception per 100 weeks.
 
-| Model | Exceptions (expected 10.4) | Kupiec test | Basel green zone | Average VaR |
-|---|---:|---|---:|---:|
-| Historical simulation (last 2 years) | 25 | ❌ rejected (p < 0.001) | 45 % of the time | 7.3 % |
-| EWMA / RiskMetrics (normal) | 20 | ❌ rejected (p = 0.008) | 79 % | 6.7 % |
-| GARCH(1,1), Student-t | 20 | ❌ rejected (p = 0.008) | 70 % | 6.6 % |
-| **Filtered historical simulation** | **15** | ✅ not rejected (p = 0.18) | **97 %** | 7.8 % |
+<!-- BACKTEST:START -->
+*2007-01-19 to 2026-12-18: 1,049 weeks, so a correct model has about 10.5 exceptions. Updated automatically every week.*
+
+| Model | Exceptions | Kupiec test (5 %) | Time in Basel green zone | Average VaR | Loss in exception weeks |
+|---|---:|---|---:|---:|---:|
+| Historical simulation | 25 | ❌ rejected (p < 0.001) | 46% | 7.2% | 1.66× VaR |
+| EWMA (RiskMetrics) | 22 | ❌ rejected (p = 0.002) | 60% | 6.7% | 1.58× VaR |
+| GARCH(1,1), Student-t | 22 | ❌ rejected (p = 0.002) | 70% | 6.6% | 1.47× VaR |
+| Filtered historical simulation | 16 | ✅ not rejected (p = 0.113) | 96% | 7.7% | 1.62× VaR |
+<!-- BACKTEST:END -->
 
 ![Backtest](docs/backtest.png)
 
-**What the backtest shows:**
-- **Every model underestimates risk to some degree.** Weekly stock returns have fatter tails than the models assume, and all four were caught out in 2007–08.
-- **Historical simulation fails worst.** A two-year window forgets the last crisis: by 2014 its window held only calm weeks, and it was in the regulator's yellow zone more than half of the time.
-- **The normal distribution is too thin.** EWMA reacts quickly to rising volatility but assumes normally distributed returns, so it still has twice the expected number of exceptions.
-- **Filtered historical simulation passes.** It combines EWMA's fast reaction with the real, fat-tailed shape of past shocks. It is the only model consistent with 99 %, and it stays in the green zone 97 % of the time. The price: the highest average VaR, so a bank using it would hold the most capital.
-- **Exceptions are about 1.5–1.7× beyond the VaR on average.** When VaR is exceeded, the loss is far larger than the forecast. That's why regulators moved from VaR to Expected Shortfall.
+**What the backtest showed** (data to 18 December 2026; the table above updates every week, this text does not):
+- **Every model underestimates risk to some degree.** All four have more exceptions than expected. Weekly stock returns have fatter tails than the models assume, and all four were caught out in 2007–08.
+- **Historical simulation fails worst.** A two-year window forgets the last crisis: by 2014 its window held only calm weeks, and it spent less time in the regulator's green zone than any other model.
+- **The normal distribution is too thin.** EWMA reacts quickly to rising volatility but assumes normally distributed returns, so it still has far more exceptions than expected.
+- **Filtered historical simulation passes.** It combines EWMA's fast reaction with the real, fat-tailed shape of past shocks. It is the only model the Kupiec test does not reject, and it spends the most time in the green zone. The price: the highest average VaR, so a bank using it would hold the most capital.
+- **When VaR is exceeded, the loss goes well beyond it** (last column of the table). That's why regulators moved from VaR to Expected Shortfall.
 
 ![Exceptions per year](docs/exceptions_by_year.png)
 
@@ -69,13 +73,15 @@ An equal-weight portfolio of 15 DAX companies with full history back to 2005, re
 - **Pharma and consumer:** Bayer, Adidas, Henkel.
 - **Telecom and utilities:** Deutsche Telekom, RWE, E.ON.
 
-| Since January 2005 | |
+<!-- PORTFOLIO:START -->
+| 2005-01-21 to 2026-12-18 | |
 |---|---:|
-| Return per year | 10.8 % |
-| Volatility per year | 21.4 % |
+| Return per year | 10.6% |
+| Volatility per year | 21.3% |
 | Sharpe ratio (vs ECB rate) | 0.52 |
-| Maximum drawdown | −58 % (2007–09) |
-| Worst week | −24.9 % (week to 10 October 2008) |
+| Maximum drawdown | -58% |
+| Worst week | -24.9% (week to 2008-10-10) |
+<!-- PORTFOLIO:END -->
 
 ## Data
 
@@ -111,18 +117,18 @@ pip install -r requirements.txt
 copy .env.example .env             # add a free Alpha Vantage key
 
 python data.py                     # 15 requests; cached for a week
-python report.py                   # backtest, charts, summary, README snapshot
-pytest                             # 13 tests, no key needed
+python report.py                   # backtest, charts, summary, README tables
+pytest                             # 15 tests, no key needed
 ```
 
-A [GitHub Actions workflow](.github/workflows/refresh.yml) runs every Saturday. It fetches the new week, re-runs the backtest and commits the updated snapshot. It needs the key as a repository secret named `ALPHAVANTAGE_API_KEY`.
+A [GitHub Actions workflow](.github/workflows/refresh.yml) runs every Saturday. It fetches the new week, re-runs the backtest and commits the updated snapshot, backtest and portfolio tables. It needs the key as a repository secret named `ALPHAVANTAGE_API_KEY`.
 
 ## Project structure
 
 ```
 data.py          Alpha Vantage prices (cached), Bundesbank ECB rate, returns, portfolio
 risk.py          four VaR models, Kupiec, Christoffersen, traffic light, drawdown, risk contributions
-report.py        backtest, charts, summary.json, README snapshot
+report.py        backtest, charts, summary.json, README tables
 tests/           no-look-ahead check for every model, statistical tests against known values
 ```
 
