@@ -84,6 +84,15 @@ def test_parse_weekly_uses_adjusted_close():
     assert series.tolist() == [98.0, 110.0] and series.index.is_monotonic_increasing
 
 
+def test_every_row_is_one_finished_week():
+    days = pd.to_datetime(["2013-12-20", "2013-12-23", "2013-12-27", "2014-01-02", "2014-01-03", "2014-01-08"])
+    table = pd.DataFrame({"A": [1.0, 2, 3, 4, None, 6], "B": [1.0, 2, 3, None, 5, 6]}, index=days)
+    weekly = data.one_row_per_week(table, now=pd.Timestamp("2014-01-08 18:00"))
+    # Christmas week was split in two, the next week is dated differently per stock, the last one is still running
+    assert weekly.index.strftime("%Y-%m-%d").tolist() == ["2013-12-20", "2013-12-27", "2014-01-03"]
+    assert weekly["A"].tolist() == [1, 3, 4] and weekly["B"].tolist() == [1, 3, 5]
+
+
 def test_ecb_rate_and_weekly_risk_free(tmp_path, monkeypatch):
     (tmp_path / "ecb_rate.csv").write_text(
         "header;line\n"

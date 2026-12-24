@@ -77,10 +77,22 @@ def parse_weekly(data: dict) -> pd.Series:
     return prices.sort_index()
 
 
+def one_row_per_week(table: pd.DataFrame, now: pd.Timestamp) -> pd.DataFrame:
+    """
+    The last price of every finished week, Saturday to Friday. The source splits some weeks around New
+    Year in two and dates others differently per stock (24 or 25 March 2005); a part of a week would
+    count as a full weekly return. A week that is still running is left out for the same reason.
+    """
+    table = table.sort_index()
+    week = table.index.to_period("W-FRI")
+    last = table.groupby(week).last().set_axis(table.index.to_series().groupby(week).max())
+    return last[last.index.to_period("W-FRI").end_time < now].dropna()
+
+
 def prices() -> pd.DataFrame:
     """Adjusted weekly closes, one column per stock. Weeks where any stock is missing are dropped."""
     table = pd.DataFrame({s: parse_weekly(json.loads((RAW / f"{s}.json").read_text())) for s in STOCKS})
-    return table.dropna()
+    return one_row_per_week(table, pd.Timestamp.now())
 
 
 def returns() -> pd.DataFrame:
