@@ -8,32 +8,32 @@ How much can a portfolio of German blue chips lose in a bad week, and which risk
 ## Current risk
 
 <!-- SNAPSHOT:START -->
-*Week ending 2026-12-18. Updated automatically every week.*
+*Week ending 2026-12-23. Updated automatically every week.*
 
 | Next week's 99 % VaR | Loss on a EUR 1m portfolio |
 |---|---:|
 | Historical simulation | EUR 78,391 (7.8%) |
-| EWMA (RiskMetrics) | EUR 53,887 (5.4%) |
-| GARCH(1,1), Student-t | EUR 66,459 (6.6%) |
-| Filtered historical simulation | EUR 64,465 (6.4%) |
+| EWMA (RiskMetrics) | EUR 54,334 (5.4%) |
+| GARCH(1,1), Student-t | EUR 65,971 (6.6%) |
+| Filtered historical simulation | EUR 64,967 (6.5%) |
 
 | Stock | Sector | Volatility | Beta | Share of risk | Sharpe | Max drawdown |
 |---|---|---:|---:|---:|---:|---:|
-| Infineon | Semiconductors | 50% | 1.52 | 10.1% | 0.42 | -97% |
-| Deutsche Bank | Banks | 33% | 1.48 | 9.9% | 0.17 | -92% |
+| Infineon | Semiconductors | 50% | 1.49 | 10.0% | 0.42 | -97% |
+| Deutsche Bank | Banks | 34% | 1.48 | 9.9% | 0.17 | -92% |
 | Siemens | Industrials | 29% | 1.40 | 9.3% | 0.46 | -63% |
-| BMW | Autos | 30% | 1.37 | 9.1% | 0.35 | -61% |
-| Bayer | Pharma | 44% | 1.33 | 8.9% | 0.34 | -82% |
-| Mercedes-Benz | Autos | 25% | 1.30 | 8.7% | 0.30 | -76% |
-| Adidas | Consumer | 32% | 1.29 | 8.6% | 0.41 | -68% |
-| BASF | Chemicals | 26% | 1.12 | 7.5% | 0.36 | -58% |
-| Allianz | Insurance | 21% | 0.87 | 5.8% | 0.50 | -73% |
+| BMW | Autos | 31% | 1.39 | 9.2% | 0.36 | -61% |
+| Bayer | Pharma | 44% | 1.33 | 8.8% | 0.34 | -82% |
+| Mercedes-Benz | Autos | 26% | 1.32 | 8.8% | 0.31 | -76% |
+| Adidas | Consumer | 32% | 1.27 | 8.5% | 0.41 | -68% |
+| BASF | Chemicals | 26% | 1.11 | 7.4% | 0.36 | -58% |
+| Allianz | Insurance | 21% | 0.88 | 5.8% | 0.50 | -73% |
 | SAP | Software | 41% | 0.82 | 5.5% | 0.45 | -50% |
 | Henkel | Consumer | 24% | 0.69 | 4.6% | 0.41 | -54% |
-| Deutsche Telekom | Telecom | 26% | 0.53 | 3.5% | 0.38 | -39% |
-| Munich Re | Insurance | 18% | 0.52 | 3.5% | 0.59 | -44% |
-| RWE | Utilities | 29% | 0.44 | 2.9% | 0.28 | -84% |
-| E.ON | Utilities | 24% | 0.31 | 2.1% | 0.27 | -75% |
+| Deutsche Telekom | Telecom | 26% | 0.54 | 3.6% | 0.38 | -39% |
+| Munich Re | Insurance | 19% | 0.53 | 3.5% | 0.60 | -44% |
+| RWE | Utilities | 29% | 0.44 | 2.9% | 0.29 | -84% |
+| E.ON | Utilities | 24% | 0.32 | 2.1% | 0.27 | -75% |
 <!-- SNAPSHOT:END -->
 
 ## Backtest: which model would have been right?
@@ -41,7 +41,7 @@ How much can a portfolio of German blue chips lose in a bad week, and which risk
 Every model forecasts next week's 99 % VaR using only the data available at the time. A loss larger than the forecast is an *exception*. A correct 99 % model should have about 1 exception per 100 weeks.
 
 <!-- BACKTEST:START -->
-*2007-01-19 to 2026-12-18: 1,040 weeks, so a correct model has about 10.4 exceptions. Updated automatically every week.*
+*2007-01-19 to 2026-12-23: 1,041 weeks, so a correct model has about 10.4 exceptions. Updated automatically every week.*
 
 | Model | Exceptions | Kupiec test (5 %) | Time in Basel green zone | Average VaR | Loss in exception weeks |
 |---|---:|---|---:|---:|---:|
@@ -74,9 +74,9 @@ An equal-weight portfolio of 15 DAX companies with full history back to 2005, re
 - **Telecom and utilities:** Deutsche Telekom, RWE, E.ON.
 
 <!-- PORTFOLIO:START -->
-| 2005-01-21 to 2026-12-18 | |
+| 2005-01-21 to 2026-12-23 | |
 |---|---:|
-| Return per year | 10.7% |
+| Return per year | 10.8% |
 | Volatility per year | 21.5% |
 | Sharpe ratio (vs ECB rate) | 0.52 |
 | Maximum drawdown | -58% |
